@@ -76,7 +76,7 @@ A result is valid only when the expected producer or owner is given, the content
 
 ## Trust model of this release
 
-This release anchors on the live Quantova network Q-test-net-0001. The signing module is compiled from the Quantova Q-Crypto library, which follows FIPS 204 and FIPS 202 and has been tested against the NIST vectors and cross checked against an independent implementation. It has not been validated under FIPS 140-3. An anchor time is accepted only when Qstamp proves the anchor, either by a finality certificate checked against a pinned validator roster or by official endpoints of the network run by two different operators. An anchor confirmed by endpoints of one operator, or by endpoints chosen by the verifier, is reported as unproven and is never valid, whatever options are set. While the network has one official endpoint and no pinned roster every anchor is unproven, which is the honest result. Verification names the endpoints it consulted and says whether they are the official endpoints of the network.
+This release anchors on the live Quantova network Q-Mainnet-1. The signing module is compiled from the Quantova Q-Crypto library, which follows FIPS 204 and FIPS 202 and has been tested against the NIST vectors and cross checked against an independent implementation. It has not been validated under FIPS 140-3. An anchor time is accepted only when Qstamp proves the anchor, either by a finality certificate checked against a pinned validator roster or by official endpoints of the network run by two different operators. An anchor confirmed by endpoints of one operator, or by endpoints chosen by the verifier, is reported as unproven and is never valid, whatever options are set. While the network has one official endpoint and no pinned roster every anchor is unproven, which is the honest result. Verification names the endpoints it consulted and says whether they are the official endpoints of the network.
 
 An output manifest is the signed statement of its producer. QTrace proves who made that statement, that the model owner authorised the producer to make it, that the content matches and when the statement was recorded. It does not prove that the named model computed the content, because no signature can observe a computation, and it does not detect content that was never attested. Matching a key to an accountable organisation is a matter for that organisation, for example through a published key description. A model owner withdraws a producer with a withdrawal, a statement signed by the owner that names the model and the producer key and is anchored at once. An output anchored after the withdrawal is invalid, an output anchored before it stays valid, and a verifier must supply the withdrawals it holds, an empty list when it holds none.
 
@@ -113,19 +113,19 @@ qtrace keygen owner2.key
 qtrace key owner2.key > owner2.pub.json
 
 qtrace register-model --key owner.key --name "Atlas Vision" --version 2.1 --model-file weights.safetensors --producer service.pub.json --out model.json
-qtrace anchor model.json --network testnet --seed-file account.key
+qtrace anchor model.json --network mainnet --seed-file account.key
 
 qtrace attest --key service.key --content image.png --media-type image/png --model model.json --input-file prompt.txt --input-salt-out prompt.salt --out image.qtrace.json
-qtrace anchor image.qtrace.json --network testnet --seed-file account.key
+qtrace anchor image.qtrace.json --network mainnet --seed-file account.key
 
-qtrace verify image.qtrace.json --type output --network testnet --producer service.pub.json --content image.png --model model.json --model-owner owner.pub.json --no-withdrawals --no-owner-key-changes
+qtrace verify image.qtrace.json --type output --network mainnet --producer service.pub.json --content image.png --model model.json --model-owner owner.pub.json --no-withdrawals --no-owner-key-changes
 qtrace withdraw --key owner.key --model model.json --producer service.pub.json --note-file withdrawal-reason.txt --out service.withdrawal.json
-qtrace anchor service.withdrawal.json --network testnet --seed-file account.key
+qtrace anchor service.withdrawal.json --network mainnet --seed-file account.key
 qtrace c2pa --action created --source-type trainedAlgorithmicMedia --model model.json > c2pa-actions.json
 
 qtrace rotate-owner-key --key owner.key --successor owner2.pub.json --out owner.rotation.json
-qtrace anchor owner.rotation.json --network testnet --seed-file account.key
-qtrace verify image.qtrace.json --type output --network testnet --producer service.pub.json --content image.png --model model.json --model-owner owner.pub.json --no-withdrawals --owner-key-change owner.rotation.json
+qtrace anchor owner.rotation.json --network mainnet --seed-file account.key
+qtrace verify image.qtrace.json --type output --network mainnet --producer service.pub.json --content image.png --model model.json --model-owner owner.pub.json --no-withdrawals --owner-key-change owner.rotation.json
 ```
 
 A note is read from the file named by --note-file, or from standard input when the file is given as -, so it never appears in the shell history or the process list. Content and model files are hashed as they are read, so files up to 64 GiB are supported and never leave the machine, and symbolic links such as model caches are followed for these public files. The prompt salt is written in its own qtrace-salt/1 format to a new file readable only by its owner and is never replaced, and no output may share a path with any input or with another output. Models, outputs and withdrawals are anchored in separate batches. If an anchor is interrupted after its transaction was sent, the pending stamp is saved beside the first envelope and the complete command finishes it without paying again. The command exits with status 0 when the result is valid, 1 when it is invalid, refused or the evidence is malformed, 2 when it cannot be decided or rests on an unproven anchor, and 64 for usage errors, including a path that cannot be opened. Key and salt files must be readable only by their owner and are never followed through symbolic links.
@@ -140,9 +140,9 @@ const model = qtrace.registerModel({ key: ownerKey, name: 'Atlas Vision', versio
 const prompt = qtrace.commitInput(promptBytes);
 const output = qtrace.attest({ key: serviceKey, content: imageBytes, mediaType: 'image/png', model, inputDigest: prompt.digest });
 
-const [anchored] = await qtrace.anchor(output, { seed: accountSeed, index: 0, network: 'testnet' });
+const [anchored] = await qtrace.anchor(output, { seed: accountSeed, index: 0, network: 'mainnet' });
 
-const result = await qtrace.verify(anchored, { network: 'testnet', producerKeyId, content: imageBytes, model: anchoredModel, modelOwnerKeyId, withdrawals: [], ownerKeyChanges: [] });
+const result = await qtrace.verify(anchored, { network: 'mainnet', producerKeyId, content: imageBytes, model: anchoredModel, modelOwnerKeyId, withdrawals: [], ownerKeyChanges: [] });
 
 const revocation = qtrace.revokeOwnerKey({ key: ownerKey, note: 'key retired' });
 ```
@@ -158,7 +158,7 @@ const revocation = qtrace.revokeOwnerKey({ key: ownerKey, note: 'key retired' })
 
 ## Network
 
-The live Quantova network is named Q-test-net-0001. Its genesis hash and the official Qstamp contract that records anchors are pinned in the Qstamp release this SDK depends on. The public endpoint is https://q-test-net-0001.quantova.org. By default verification consults the official endpoints of the network. Every verification names the network its envelopes were anchored on with the network option, or --network on the command line, testnet for the public network or custom for a chain reached only through endpoints the verifier chose, and an anchor recorded on any other network fails. Endpoints chosen by the verifier are given with the rpc or clients option, or with --rpc once for each on the command line, and verification consults them only with trustCustomEndpoints, or --trust-custom-endpoints. An endpoint on a loopback address is refused unless allowLoopback, or --allow-loopback, is set, and an endpoint on a private network address unless it is named in endpointAllowList, or with --allow-endpoint. The option expectedSender, or --expect-sender, names the Quantova accounts entitled to anchor records, and an anchor signed by any other account is invalid. Anchoring accepts chain data only when at least two endpoints run by different operators agree, and the option trustSingleEndpoint, or --trust-single-endpoint, relies on one endpoint for anchoring and for the time of the chain.
+The live Quantova network is named Q-Mainnet-1. Its genesis hash and the official Qstamp contract that records anchors are pinned in the Qstamp release this SDK depends on. The public endpoint is https://rpc.quantova.org. By default verification consults the official endpoints of the network. Every verification names the network its envelopes were anchored on with the network option, or --network on the command line, mainnet for the public network or custom for a chain reached only through endpoints the verifier chose, and an anchor recorded on any other network fails. Endpoints chosen by the verifier are given with the rpc or clients option, or with --rpc once for each on the command line, and verification consults them only with trustCustomEndpoints, or --trust-custom-endpoints. An endpoint on a loopback address is refused unless allowLoopback, or --allow-loopback, is set, and an endpoint on a private network address unless it is named in endpointAllowList, or with --allow-endpoint. The option expectedSender, or --expect-sender, names the Quantova accounts entitled to anchor records, and an anchor signed by any other account is invalid. Anchoring accepts chain data only when at least two endpoints run by different operators agree, and the option trustSingleEndpoint, or --trust-single-endpoint, relies on one endpoint for anchoring and for the time of the chain.
 
 ## Licence
 

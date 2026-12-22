@@ -83,7 +83,7 @@ export interface AttestOptions {
 export interface AnchorOptions {
   seed: Uint8Array;
   index: number;
-  network?: 'testnet';
+  network?: 'mainnet';
   rpc?: string | string[];
   client?: unknown;
   clients?: Array<string | unknown>;
@@ -99,7 +99,7 @@ export interface AnchorOptions {
 
 export interface VerifyOptions {
   type?: 'model' | 'output' | 'keychange';
-  network: 'testnet' | 'custom';
+  network: 'mainnet' | 'custom';
   ownerKeyId?: KeyRef;
   ownerPublicKey?: Uint8Array | string;
   artefact?: Uint8Array;

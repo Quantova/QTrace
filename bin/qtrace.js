@@ -50,7 +50,7 @@ only when it is proven by a finality certificate or by official endpoints of two
 anchor is UNPROVEN and never VALID. Endpoints given with --rpc are consulted by verify only with --trust-custom-endpoints, loopback endpoints only
 with --allow-loopback and private network endpoints only when named with --allow-endpoint. --expect-sender names
 the account that must have signed each anchor. --network names the network the envelopes are anchored on,
-testnet for the public network, and verify also takes custom for a chain reached only through endpoints given
+mainnet for the public network, and verify also takes custom for a chain reached only through endpoints given
 with --rpc and --trust-custom-endpoints. An anchor recorded on another network fails.
 
 Exit codes are 0 for valid, 1 for invalid or an error, 2 for indeterminate or unproven and 64 for usage errors.`;

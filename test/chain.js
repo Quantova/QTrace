@@ -58,7 +58,7 @@ function makeChain(sdkDir, opts) {
   const base = qstampRoot(sdkDir);
   const qstamp = createRequire(path.join(base, 'package.json'))('./');
   const wire = createRequire(path.join(base, 'package.json'))('./lib/wire');
-  const net = qstamp.NETWORKS.testnet;
+  const net = qstamp.NETWORKS.mainnet;
   const o = opts || {};
   const chain = {
     chainId: net.chainId,

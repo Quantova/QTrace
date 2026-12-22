@@ -25,7 +25,7 @@ function pinned(t) {
 
 function world() {
   const chain = makeChain(ROOT);
-  const ep = { network: 'testnet', trustCustomEndpoints: true, clients: [client(chain, 'a'), client(chain, 'b')] };
+  const ep = { network: 'mainnet', trustCustomEndpoints: true, clients: [client(chain, 'a'), client(chain, 'b')] };
   const anchor = async (env) => (await qt.anchor(env, Object.assign({ seed: SEED, index: 0 }, ep)))[0];
   const owner = qt.generateKey();
   const producer = qt.generateKey();
@@ -131,7 +131,7 @@ test('endpoints chosen by the caller need trustCustomEndpoints, loopback needs a
   const w = world();
   const model = await modelOf(w);
   const output = await outputOf(w, model);
-  const opts = { network: 'testnet', content: image, model, modelOwnerKeyId: qt.keyId(w.owner), withdrawals: [], ownerKeyChanges: [] };
+  const opts = { network: 'mainnet', content: image, model, modelOwnerKeyId: qt.keyId(w.owner), withdrawals: [], ownerKeyChanges: [] };
   const untrusted = await qt.verify(output, Object.assign({ clients: w.ep.clients, at: new Date().toISOString() }, opts));
   assert.notStrictEqual(untrusted.status, 'valid');
   await assert.rejects(qt.verify(output, Object.assign({ clients: w.ep.clients, at: new Date().toISOString() }, opts, { network: 'custom' })), /trustCustomEndpoints/);
